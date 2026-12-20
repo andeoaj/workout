@@ -139,7 +139,7 @@ header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
 .btn-full { width: 100%; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 /* ── WORKOUT TYPE GRID ── */
-.workout-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+.workout-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 16px; }
 .workout-btn {
   background: var(--surface2); border: 2px solid var(--border);
   border-radius: var(--radius); padding: 16px 8px; text-align: center;
@@ -153,6 +153,7 @@ header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
 /* ── EXERCISE BLOCK ── */
 .exercise-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
 .exercise-header { padding: 12px 16px; background: var(--surface2); }
+.exercise-group { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
 .exercise-name  { font-size: 15px; font-weight: 600; }
 .exercise-notes { font-size: 11px; color: var(--text2); margin-top: 3px; font-style: italic; }
 .exercise-body  { padding: 12px 16px; }
@@ -201,6 +202,7 @@ input::placeholder { color: var(--text2); }
 .badge-A  { background: #3b82f6; color: white; }
 .badge-B  { background: #10b981; color: white; }
 .badge-C  { background: #f59e0b; color: white; }
+.badge-D  { background: #8b5cf6; color: white; }
 .badge-A1 { background: #3b82f6; color: white; }
 .badge-B2 { background: #10b981; color: white; }
 .badge-A2 { background: #f59e0b; color: white; }
@@ -418,44 +420,73 @@ const DB = {
 // ════════════════════════════════════════════════════
 // DEFAULT PROGRAM
 // ════════════════════════════════════════════════════
+// start: suggested opening load per set, in kg (null = bodyweight, negative = assistance).
+//        Used only until the exercise has been logged once under this programme.
+// reps:  target range, shown as the placeholder of the reps box.
+// aka:   names the same lift had in earlier programmes, so Progress stays continuous.
+// kind:  'bw' = no load expected, 'cardio' = minutes instead of reps.
+// IDs must be new for every programme: logged sessions refer to them.
 const DEFAULT_PROGRAMS = {
   A: {
-    name: "Squat", nameEn: "Squat & Legs",
+    name: "Legs Heavy", nameEn: "Legs Heavy + cardio",
     exercises: [
-      { id:'a1', name:'Airplane in appoggio',       notes:'attivazione' },
-      { id:'a2', name:'Squat profondo high bar',    notes:'4×8 -2\u2019 @60' },
-      { id:'a3', name:'Leg press 45°',              notes:'3×8/12 -90"' },
-      { id:'a4', name:'Leg Extension',              notes:'3×10/15 -60/90"' },
-      { id:'a5', name:'Hip Thrust',                 notes:'3×10/15 -60/90"' },
+      { id:'lh1', name:'Squat', notes:'4×3/5 @70-74-80-//', reps:'3-5', start:[70,74,80,80], aka:['Squat profondo high bar'] },
+      { id:'lh2', name:'RDL', notes:'3×6/8 @70-80-// · mixed grip', reps:'6-8', start:[70,80,80] },
+      { id:'lh3', name:'Contraffondi manubrio controlaterale', notes:'3×6/8 @10-16-18 · mano in appoggio, knee-to-ground', reps:'6-8', start:[10,16,18] },
+      { id:'lh4', name:'Crunch inversi su panca declinata', notes:'4×8/12 @-5°', reps:'8-12', start:[null,null,null,null], kind:'bw', aka:['Crunch inversi su panca crunch'] },
+      { id:'lh5', name:'Cardio light', notes:'minuti', reps:'min', start:[null], kind:'cardio' },
     ]
   },
   B: {
-    name: "Panca", nameEn: "Chest & Shoulders",
+    name: "Upper Light", nameEn: "Upper Light",
     exercises: [
-      { id:'b1', name:'Y raises',                              notes:'×15 @1kg' },
-      { id:'b2', name:'T raises',                              notes:'×15 @1kg' },
-      { id:'b3', name:'Estensioni lungo i fianchi',            notes:'×15 @1kg, mani supine e prone' },
-      { id:'b4', name:'Panca piana',                           notes:'4×6/8 @60-62.5-65' },
-      { id:'b5', name:'Spinte in alto p.75',                   notes:'3×6/8' },
-      { id:'b6', name:'Spinte panca p.30',                     notes:'4×10/15' },
-      { id:'b7', name:'Alzate laterali decubito laterale p.30',notes:'4×10/15 @6' },
-      { id:'b8', name:'Pushdown con sbarra',                   notes:'4×10/15' },
+      { id:'ul1', name:'Panca inclinata', notes:'4×7/10', reps:'7-10', start:[45,45,47.5,47.5], aka:['Panca inclinata bil'] },
+      { id:'ul2', name:'Lat machine larga', notes:'3×7/10', reps:'7-10', start:[50,50,55] },
+      { id:'ul3', name:'Rematore manubrio', notes:'3×8/12 · se non bastano i pesi, fai con bilanciere', reps:'8-12', start:[26,26,28] },
+      { id:'ul4', name:'Tirate al mento', notes:'3×8/12', reps:'8-12', start:[20,25,25], aka:['Tirate al mento sbarra cavo basso'] },
+      { id:'ul5', name:'Hammer curl in piedi', notes:'3×8/12 · kg per manubrio', reps:'8-12', start:[12,12,14], group:'Jumpset 30"' },
+      { id:'ul6', name:'Pushdown corda', notes:'3×8/12', reps:'8-12', start:[25,25,27.5], group:'Jumpset 30"' },
     ]
   },
   C: {
-    name: "Trazioni", nameEn: "Back & Biceps",
+    name: "Legs Light", nameEn: "Legs Light + lower back & abs",
     exercises: [
-      { id:'c1', name:'Y raises',                              notes:'×15 @1kg' },
-      { id:'c2', name:'T raises',                              notes:'×15 @1kg' },
-      { id:'c3', name:'Estensioni lungo i fianchi',            notes:'×15 @1kg, mani supine e prone' },
-      { id:'c4', name:'Chinups con ascensore',                 notes:'4×8 @(-21)/(-28)' },
-      { id:'c5', name:'Rematore bilanciere',                   notes:'3×8/12' },
-      { id:'c6', name:'Lat machine presa media',               notes:'3×10/15 @50' },
-      { id:'c7', name:'Croci inverse su panca 30°',            notes:'4×10/15, altezza spalle, mani parallele, chiudi le scapole' },
-      { id:'c8', name:'Curl manubri con rotazione seduto',     notes:'4×10/15' },
+      { id:'ll1', name:'Leg press 45°', notes:'3×7/10', reps:'7-10', start:[130,140,140] },
+      { id:'ll2', name:'Leg extension', notes:'3×7/10', reps:'7-10', start:[40,45,45], aka:['Leg Extension'] },
+      { id:'ll3', name:'Leg curl lying o seated', notes:'3×8/12', reps:'8-12', start:[40,45,45], aka:['Artis Leg Curl'] },
+      { id:'ll4', name:'Lower back 45°', notes:'3×10/15', reps:'10-15', start:[null,null,null], kind:'bw' },
+      { id:'ll5', name:'Side bend 45°', notes:'3×10/15 @manubrio light · al lower back', reps:'10-15', start:[6,8,8] },
+      { id:'ll6', name:'Cardio light', notes:'minuti', reps:'min', start:[null], kind:'cardio' },
+    ]
+  },
+  D: {
+    name: "Upper Heavy", nameEn: "Upper Heavy",
+    exercises: [
+      { id:'uh1', name:'Panca piana', notes:'3×3/5', reps:'3-5', start:[70,72.5,75], aka:['Panca piana bilanciere'] },
+      { id:'uh2', name:'Chinups', notes:'4×3/5 · negativo = assistenza', reps:'3-5', start:[-21,-14,-14,-14], aka:['Chinups con ascensore','Chinups presa supina'] },
+      { id:'uh3', name:'Croci ai cavi alti', notes:'3×7/10', reps:'7-10', start:[25,28,28], aka:['Croci cavi alti'] },
+      { id:'uh4', name:'Face pulls corda', notes:'3×7/10', reps:'7-10', start:[20,20,22.5], group:'Jumpset 1 · 30"' },
+      { id:'uh5', name:'Alzate frontali a martello manubri', notes:'3×7/10 · kg per manubrio', reps:'7-10', start:[6,8,8], group:'Jumpset 1 · 30"' },
+      { id:'uh6', name:'Curl bil. EZ', notes:'3×7/10 · bilanciere incluso', reps:'7-10', start:[22.5,25,25], group:'Jumpset 2 · 30"' },
+      { id:'uh7', name:'French press bil. EZ', notes:'3×7/10 · bilanciere incluso', reps:'7-10', start:[20,20,22.5], group:'Jumpset 2 · 30"', aka:['French press bil.EZ'] },
     ]
   }
 };
+const TYPES = Object.keys(DEFAULT_PROGRAMS);
+
+// Sessions logged before programme names were stored with each session
+const LEGACY_NAMES = { A:'Squat', B:'Panca', C:'Trazioni' };
+function progName(t)     { return DB.getPrograms()[t]?.name || DEFAULT_PROGRAMS[t]?.name || t; }
+function sessionName(s)  { return s.programName || LEGACY_NAMES[s.type] || s.type; }
+// Same lift, whichever programme it was logged under
+function isSameLift(logged, ex) {
+  return [ex.name, ...(ex.aka || [])].some(n => n.toLowerCase() === (logged.exerciseName || '').toLowerCase());
+}
+function fmtSet(st, kind) {
+  if (kind === 'cardio') return `${st.reps ?? '–'} min`;
+  const w = st.weight == null || isNaN(st.weight) ? 'BW' : toDisplay(st.weight) + unitLabel();
+  return `${w}×${st.reps ?? '–'}`;
+}
 
 // ════════════════════════════════════════════════════
 // STATE
@@ -484,7 +515,6 @@ function setUnit(u) {
   localStorage.setItem('wt_unit', u);
   document.getElementById('unit-kg').classList.toggle('active', u === 'kg');
   document.getElementById('unit-lbs').classList.toggle('active', u === 'lbs');
-  logState.sets = {};
   renderLog();
   renderProgress();
   renderBody();
@@ -543,7 +573,6 @@ function renderHome() {
   const bws      = DB.getBodyWeights().sort((a,b) => b.date.localeCompare(a.date));
   const recent   = [...sessions].sort((a,b) => b.date.localeCompare(a.date)).slice(0,5);
   const lastBW   = bws[0];
-  const TN = { A:'Squat', B:'Panca', C:'Trazioni' };
 
   document.getElementById('page-home').innerHTML = `
     <div class="stats-row">
@@ -555,10 +584,10 @@ function renderHome() {
     <div class="card">
       <div class="card-title">Quick Start</div>
       <div class="workout-grid">
-        ${['A','B','C'].map(t=>`
+        ${TYPES.map(t=>`
           <div class="workout-btn" onclick="startWorkout('${t}')">
             <span class="letter">${t}</span>
-            <span class="label">${TN[t]}</span>
+            <span class="label">${progName(t)}</span>
           </div>`).join('')}
       </div>
     </div>
@@ -574,7 +603,7 @@ function renderHome() {
               <div style="font-size:12px;color:var(--text2);margin-top:2px">${s.exercises.length} exercise${s.exercises.length!==1?'s':''}</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
-              <span class="badge badge-${s.type}">${s.type} · ${TN[s.type]||s.type}</span>
+              <span class="badge badge-${s.type}">${s.type} · ${sessionName(s)}</span>
               <button class="delete-btn" onclick="editSession('${s.id}')" title="Edit session" style="color:var(--accent);font-size:16px">✎</button>
             </div>
           </div>`).join('')
@@ -601,18 +630,30 @@ function editSession(id) {
 // ════════════════════════════════════════════════════
 // LOG
 // ════════════════════════════════════════════════════
-function renderLog() {
-  const programs = DB.getPrograms();
-  const TN = { A:'Squat', B:'Panca', C:'Trazioni' };
+function getEditedSession() {
+  return logState.id ? DB.getSessions().find(s => s.id === logState.id && s.type === logState.type) : null;
+}
 
+// Programme shown in the log form. A session from an older programme is edited
+// with its own exercises, otherwise saving it would drop them.
+function getLogProgram() {
+  const prog = DB.getPrograms()[logState.type];
+  const sess = getEditedSession();
+  if (!prog || !sess) return prog;
+  const known = e => prog.exercises.some(x => x.id === e.exerciseId && x.name === e.exerciseName);
+  if (sess.exercises.every(known)) return prog;
+  return { name: sessionName(sess), exercises: sess.exercises.map(e => ({ id: e.exerciseId, name: e.exerciseName, notes: '' })) };
+}
+
+function renderLog() {
   let html = `
     <div class="card">
       <div class="card-title">Select Workout</div>
       <div class="workout-grid">
-        ${['A','B','C'].map(t=>`
+        ${TYPES.map(t=>`
           <div class="workout-btn ${logState.type===t?'selected':''}" onclick="selectType('${t}')">
             <span class="letter">${t}</span>
-            <span class="label">${TN[t]}</span>
+            <span class="label">${progName(t)}</span>
           </div>`).join('')}
       </div>
       <div class="form-group">
@@ -622,22 +663,28 @@ function renderLog() {
     </div>`;
 
   if (logState.type) {
-    const prog = programs[logState.type];
+    const prog = getLogProgram();
     if (!prog) { logState.type = null; renderLog(); return; }
-    const sessions = DB.getSessions();
-    const lastSess = [...sessions].filter(s=>s.type===logState.type).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const editing  = !!getEditedSession();
+    const sessions = [...DB.getSessions()].sort((a,b)=>b.date.localeCompare(a.date));
 
     html += `<div class="section-title">${prog.name}</div>
              <div class="section-sub">Add sets per exercise. Use + ST Set for stripping (drop) sets.</div>`;
 
     prog.exercises.forEach(ex => {
-      const lastExData = lastSess?.exercises.find(e=>e.exerciseId===ex.id);
+      const isThis   = e => e.exerciseId === ex.id && e.exerciseName === ex.name && e.sets.length;
+      const lastSess = sessions.find(s => s.exercises.some(isThis));
       if (!logState.sets[ex.id]) {
-        logState.sets[ex.id] = lastExData?.sets?.length
-          ? lastExData.sets.map(s => ({ weight: s.weight??'', reps: s.reps??'', isStripping: s.isStripping, _prefilled: true }))
-          : [];
+        if (editing)       logState.sets[ex.id] = [];
+        else if (lastSess) logState.sets[ex.id] = lastSess.exercises.find(isThis).sets
+          .map(s => ({ weight: s.weight??'', reps: s.reps??'', isStripping: !!s.isStripping, _prefilled: true }));
+        else               logState.sets[ex.id] = (ex.start || [])
+          .map(w => ({ weight: w??'', reps:'', isStripping: false, _suggested: true }));
       }
-      html += buildExBlock(ex, lastSess?.date);
+      // While only a suggestion is available, show the last time this lift was done in an older programme
+      const older = logState.sets[ex.id].some(s => s._suggested)
+        ? sessions.find(s => s.exercises.some(e => isSameLift(e, ex) && e.sets.length)) : null;
+      html += buildExBlock(ex, lastSess?.date, older);
     });
 
     html += `<button class="btn btn-success btn-full" onclick="saveSession()" style="margin-top:4px;margin-bottom:20px">
@@ -648,25 +695,32 @@ function renderLog() {
   document.getElementById('page-log').innerHTML = html;
 }
 
-function buildExBlock(ex, lastDate) {
+function buildExBlock(ex, lastDate, older) {
   const sets = logState.sets[ex.id] || [];
 
   const prefillLabel = lastDate && sets.some(s => s._prefilled)
     ? `<div class="prefill-label">↑ Pre-filled from ${fmtDate(lastDate)} — edit to update</div>`
+    : sets.some(s => s._suggested)
+    ? `<div class="prefill-label">${ex.kind === 'cardio' ? 'Enter minutes' : ex.kind === 'bw' ? 'Bodyweight — enter reps' : '≈ Suggested start — enter reps, adjust load'}</div>`
+    : '';
+  const olderEx = older?.exercises.find(e => isSameLift(e, ex) && e.sets.length);
+  const olderHtml = olderEx
+    ? `<div class="prev-perf"><strong>Last logged ${fmtDate(older.date)}:</strong> ${olderEx.sets.map(st => fmtSet(st, ex.kind)).join(' · ')}</div>`
     : '';
 
   const setsHtml = sets.map((s,i) => {
-    const rowClass = s._changed ? 'set-row changed' : (s._prefilled ? 'set-row prefilled' : 'set-row');
+    const rowClass = s._changed ? 'set-row changed' : (s._prefilled || s._suggested ? 'set-row prefilled' : 'set-row');
     return `
     <div class="${rowClass}" id="sr-${ex.id}-${i}">
       <div>
         <div class="set-num">${i+1}</div>
         ${s.isStripping ? '<div class="st-label">ST</div>' : ''}
       </div>
-      <input type="number" step="0.5" min="0" placeholder="${unitLabel()}"
+      ${ex.kind === 'cardio' ? '<div class="set-num">Minuti</div>' : `
+      <input type="number" step="any" placeholder="${ex.kind === 'bw' ? 'BW' : unitLabel()}"
         value="${toDisplay(s.weight)}" style="text-align:center"
-        oninput="updSet('${ex.id}',${i},'weight',this.value)">
-      <input type="number" min="0" placeholder="reps"
+        oninput="updSet('${ex.id}',${i},'weight',this.value)">`}
+      <input type="number" min="0" placeholder="${ex.reps || 'reps'}"
         value="${s.reps??''}" style="text-align:center"
         oninput="updSet('${ex.id}',${i},'reps',this.value)">
       <button class="delete-btn" onclick="removeSet('${ex.id}',${i})">×</button>
@@ -676,10 +730,12 @@ function buildExBlock(ex, lastDate) {
   return `
     <div class="exercise-block" id="exb-${ex.id}">
       <div class="exercise-header">
+        ${ex.group ? `<div class="exercise-group">${ex.group}</div>` : ''}
         <div class="exercise-name">${ex.name}</div>
         <div class="exercise-notes">${ex.notes}</div>
       </div>
       <div class="exercise-body">
+        ${olderHtml}
         ${prefillLabel}
         ${setsHtml}
         <div class="add-set-area">
@@ -711,32 +767,35 @@ function updSet(exId, idx, field, val) {
 
 async function saveSession() {
   if (!logState.type) { showToast('Choose a workout type first', false); return; }
-  const prog = DB.getPrograms()[logState.type];
+  const prog = getLogProgram();
   if (!prog) { showToast('Program not found — try reloading', false); return; }
+  const num  = v => v === '' || v == null || isNaN(v) ? null : parseFloat(v);
+  // A suggested set left untouched was not performed: don't log it
+  const done = id => (logState.sets[id]||[]).filter(s => !(s._suggested && !s._changed && num(s.reps) === null));
   const exLogs = prog.exercises
-    .filter(ex => (logState.sets[ex.id]||[]).length > 0)
+    .filter(ex => done(ex.id).length > 0)
     .map(ex => ({
       exerciseId:   ex.id,
       exerciseName: ex.name,
-      sets: logState.sets[ex.id].map(s => ({
-        weight:      s.weight==='' ? null : parseFloat(s.weight),
-        reps:        s.reps===''   ? null : parseInt(s.reps),
-        isStripping: s.isStripping
+      sets: done(ex.id).map(s => ({
+        weight:      num(s.weight),
+        reps:        num(s.reps),
+        isStripping: !!s.isStripping
       }))
     }));
 
-  if (!exLogs.length) { showToast('Add at least one set!', false); return; }
+  if (!exLogs.length) { showToast('Enter reps for at least one set', false); return; }
 
   let sessions = DB.getSessions();
   if (logState.id) {
     sessions = sessions.map(s => s.id === logState.id
-      ? { ...s, date: logState.date, type: logState.type, exercises: exLogs }
+      ? { ...s, date: logState.date, type: logState.type, programName: prog.name, exercises: exLogs }
       : s);
     await DB.saveSessions(sessions);
     logState = { type: null, date: todayStr(), sets: {}, id: null };
     showToast('Session updated! ✓');
   } else {
-    sessions.push({ id: uid(), date: logState.date, type: logState.type, exercises: exLogs });
+    sessions.push({ id: uid(), date: logState.date, type: logState.type, programName: prog.name, exercises: exLogs });
     await DB.saveSessions(sessions);
     logState = { type: null, date: todayStr(), sets: {}, id: null };
     showToast('Session saved! 💪');
@@ -749,19 +808,20 @@ async function saveSession() {
 // ════════════════════════════════════════════════════
 function renderProgress() {
   const programs = DB.getPrograms();
-  const TN = { A:'Squat', B:'Panca', C:'Trazioni' };
   if (!progState.exerciseId) progState.exerciseId = programs[progState.type]?.exercises[0]?.id || null;
 
   const exercises  = programs[progState.type]?.exercises || [];
   const sessions   = DB.getSessions();
+  const curEx      = exercises.find(e => e.id===progState.exerciseId) || exercises[0];
+  const repsOnly   = curEx?.kind === 'bw' || curEx?.kind === 'cardio';
   const exSessions = sessions
-    .filter(s => s.type===progState.type && s.exercises.some(e=>e.exerciseId===progState.exerciseId))
+    .filter(s => s.exercises.some(e=>isSameLift(e, curEx)))
     .sort((a,b) => b.date.localeCompare(a.date))
     .slice(0,30);
 
   document.getElementById('page-progress').innerHTML = `
     <div class="tab-row">
-      ${['A','B','C'].map(t=>`<button class="tab-btn ${progState.type===t?'active':''}" onclick="setPType('${t}')">${t} · ${TN[t]}</button>`).join('')}
+      ${TYPES.map(t=>`<button class="tab-btn ${progState.type===t?'active':''}" onclick="setPType('${t}')">${t} · ${progName(t)}</button>`).join('')}
     </div>
 
     <div class="form-group">
@@ -777,7 +837,7 @@ function renderProgress() {
     </div>
 
     <div class="card">
-      <div class="card-title">${progState.metric==='weight' ? 'Max working weight (kg)' : 'Total volume (kg × reps)'}</div>
+      <div class="card-title">${curEx?.kind === 'cardio' ? 'Minutes' : repsOnly ? (progState.metric==='weight' ? 'Max reps' : 'Total reps') : progState.metric==='weight' ? `Max working weight (${unitLabel()})` : `Total volume (${unitLabel()} × reps)`}</div>
       <div class="chart-container"><canvas id="prog-chart"></canvas></div>
     </div>
 
@@ -786,11 +846,10 @@ function renderProgress() {
       : `<div class="card">
           <div class="card-title">Session History</div>
           ${exSessions.map(s => {
-            const ed = s.exercises.find(e=>e.exerciseId===progState.exerciseId);
+            const ed = s.exercises.find(e=>isSameLift(e, curEx));
             if (!ed) return '';
             const row = ed.sets.map(st => {
-              const w = st.weight!==null ? st.weight+'kg' : 'BW';
-              return `${w}×${st.reps}${st.isStripping?'<span style="color:var(--accent2)"> ST</span>':''}`;
+              return `${fmtSet(st, curEx.kind)}${st.isStripping?'<span style="color:var(--accent2)"> ST</span>':''}`;
             }).join(' · ');
             return `<div class="history-item" style="flex-direction:column;align-items:flex-start;gap:4px">
               <strong style="font-size:13px">${fmtDate(s.date)}</strong>
@@ -804,15 +863,22 @@ function renderProgress() {
 }
 
 function drawProgressChart() {
-  const exId   = progState.exerciseId;
-  const type   = progState.type;
-  const metric = progState.metric;
+  const exList   = DB.getPrograms()[progState.type]?.exercises || [];
+  const ex       = exList.find(e => e.id===progState.exerciseId) || exList[0];
+  const repsOnly = ex?.kind === 'bw' || ex?.kind === 'cardio';
+  const metric   = progState.metric;
+  const unit     = ex?.kind === 'cardio' ? 'min' : repsOnly ? 'reps' : metric==='weight' ? unitLabel() : unitLabel()+'·reps';
   const pts = DB.getSessions()
-    .filter(s => s.type===type && s.exercises.some(e=>e.exerciseId===exId))
+    .filter(s => s.exercises.some(e=>isSameLift(e, ex)))
     .sort((a,b) => a.date.localeCompare(b.date))
     .map(s => {
-      const ed = s.exercises.find(e=>e.exerciseId===exId);
+      const ed = s.exercises.find(e=>isSameLift(e, ex));
       if (!ed) return null;
+      if (repsOnly) {
+        const reps = ed.sets.map(st=>st.reps).filter(r => r!=null && r!=='');
+        if (!reps.length) return null;
+        return { label: fmtDate(s.date), val: metric==='weight' && ex.kind!=='cardio' ? Math.max(...reps) : reps.reduce((a,r)=>a+r,0) };
+      }
       const valid = ed.sets.filter(st => st.weight!==null && st.reps!==null && st.weight!=='' && st.reps!=='');
       if (!valid.length) return null;
       const val = metric==='weight'
@@ -842,7 +908,7 @@ function drawProgressChart() {
         tooltip: {
           backgroundColor:'#1a1a24', borderColor:'#6c63ff', borderWidth:1,
           titleColor:'#e8e8f0', bodyColor:'#8888a8',
-          callbacks: { label: ctx=>` ${ctx.parsed.y}${metric==='weight'?' '+unitLabel():' '+unitLabel()+'·reps'}` }
+          callbacks: { label: ctx=>` ${ctx.parsed.y} ${unit}` }
         }
       },
       scales: {
@@ -1000,16 +1066,15 @@ function runParser() {
     return;
   }
 
-  const TN = { A:'Squat', B:'Panca', C:'Trazioni' };
   let html = `<div class="card">
     <div class="card-title">Preview — ${total} exercises found</div>
     <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Confirm to replace the exercise list for the sections shown below.</p>`;
 
-  ['A','B','C'].forEach(t => {
+  TYPES.forEach(t => {
     const list = parsed[t]?.exercises||[];
     if (!list.length) return;
     html += `<div style="margin-bottom:14px">
-      <div style="font-weight:700;font-size:14px;margin-bottom:6px">${t} · ${TN[t]}</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:6px">${t} · ${progName(t)}</div>
       ${list.map((ex,i)=>`
         <div class="parsed-ex">
           <strong>${i+1}. ${ex.name}</strong>
@@ -1025,9 +1090,9 @@ function runParser() {
 }
 
 function parseWorkoutText(text) {
-  const result = { A:{exercises:[]}, B:{exercises:[]}, C:{exercises:[]} };
+  const result = { A:{exercises:[]}, B:{exercises:[]}, C:{exercises:[]}, D:{exercises:[]} };
   const lines  = text.split('\n').map(l=>l.trim()).filter(Boolean);
-  const TYPE_RE = /^([ABC])[-–]/;
+  const TYPE_RE = /^([ABCD])[-–]/;
   const SKIP_RE = /^(--|MACRO|MESO|MICRO|WARMUP|Mobilita|Warm)/i;
 
   let cur = null;
@@ -1062,7 +1127,7 @@ async function applyParsed() {
   const preview = document.getElementById('import-preview');
   if (!preview._parsed) return;
   const programs = DB.getPrograms();
-  ['A','B','C'].forEach(t => {
+  TYPES.forEach(t => {
     if (preview._parsed[t]?.exercises?.length > 0) programs[t].exercises = preview._parsed[t].exercises;
   });
   await DB.savePrograms(programs);
@@ -1087,12 +1152,11 @@ function runSessionParser() {
 
   if (!sessions.length) {
     preview.innerHTML = `<div class="card" style="border-color:#ef4444;padding:16px;color:#ef4444">
-      No sessions found. Make sure the text has a date line (-- DD/M/YY) and a workout type header (A1-, B2-, A2-, or B1-).</div>`;
+      No sessions found. Make sure the text has a date line (-- DD/M/YY) and a workout type header (A-, B-, C- or D-).</div>`;
     return;
   }
 
   const existing = DB.getSessions();
-  const TN = { A:'Squat', B:'Panca', C:'Trazioni' };
   let html = '';
   let newCount = 0;
 
@@ -1101,7 +1165,7 @@ function runSessionParser() {
     if (!dup) newCount++;
     html += `<div class="card" style="border-color:${dup ? '#f59e0b' : 'var(--success)'}">
       <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
-        <span>${sess.type} · ${TN[sess.type]||sess.type} — ${fmtDate(sess.date)}</span>
+        <span>${sess.type} · ${progName(sess.type)} — ${fmtDate(sess.date)}</span>
         <span style="color:${dup ? '#f59e0b' : 'var(--success)'};font-size:10px;font-weight:700">
           ${dup ? '⚠ Already logged' : '✓ New'}
         </span>
@@ -1142,7 +1206,7 @@ function parseSessionsText(text) {
   let currentEx   = null;
 
   const DATE_RE    = /^--\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/;
-  const TYPE_RE    = /^([ABC][12]?)[-–]/;
+  const TYPE_RE    = /^([ABCD][12]?)[-–]/;
   const SET_BLOCK  = /^-\s*(\d+)\s*[×x]\s*(\d+)[^@]*@(.+)/;
   const SET_INLINE = /(\d+)\s*[×x]\s*(\d+)[^@]*@(.+)/;
 
@@ -1286,7 +1350,7 @@ async function applySessionImport() {
     }).filter(ex => ex.sets.length > 0);
 
     if (exercises.length > 0) {
-      existing.push({ id: sess.id || uid(), date: sess.date, type: sess.type, exercises });
+      existing.push({ id: sess.id || uid(), date: sess.date, type: sess.type, programName: progName(sess.type), exercises });
       added++;
     }
   }
